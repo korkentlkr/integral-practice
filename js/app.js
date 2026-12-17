@@ -136,7 +136,7 @@
     const cell = E.cells()[lv].find((c) => c.ids.includes(cur.id));
     const frac = cell.seen / cell.ids.length * 100;
     const definite = p.hi !== undefined;
-    const title = p.type === "choice" ? p.q : definite ? "정적분의 값을 구하세요" : "다음을 적분하세요";
+    const title = p.type === "choice" ? M.rich(p.q) : definite ? "정적분의 값을 구하세요" : "다음을 적분하세요";
     return `<main class="wrap stack">
       <div class="play-top"><button class="icon" data-go="home" aria-label="홈으로">✕</button><div class="bar" role="progressbar" aria-label="이 칸의 진행" aria-valuemin="0" aria-valuemax="${cell.ids.length}" aria-valuenow="${cell.seen}"><i style="width:${frac}%"></i></div><span class="small muted num" id="clock">오늘 ${minutes(E.today().sec)}분</span></div>
       ${saveWarning()}

@@ -6,8 +6,22 @@
   const SECOND_GAP = 30; // 다시 맞힌 뒤 한 번 더 나오기까지의 문제 수
   const NEW_PER_REVIEW = 4; // 복습 1문제 사이에 들어가는 새 문제의 최소 개수(5문제 중 최대 1문제)
   const STREAK_SEC = 20 * 60;
+  // 문제는 세 번에 나누어 만들었고, 묶음마다 번호가 커질수록 어렵다. 단계마다 첫째, 둘째 묶음이 끝나는 번호
+  const PARTS = { 1: [10, 20], 2: [10, 25], 3: [10, 30], 4: [20, 60], 5: [10, 35], 6: [10, 35], 7: [10, 40], 8: [10, 40], 9: [10, 35], 10: [10, 30] };
 
   const levelOf = (id) => +id.split("-")[0];
+  // 한 단계 안에서 세 묶음을 섞어 쉬운 것부터 어려운 것까지 한 줄로 놓는다
+  const inOrder = (problems) => {
+    const num = (p) => +p.id.split("-")[1];
+    const size = {};
+    for (const p of problems) size[levelOf(p.id)] = Math.max(size[levelOf(p.id)] || 0, num(p));
+    const at = (p) => {
+      const lv = levelOf(p.id), [a, b] = PARTS[lv], n = num(p);
+      const [lo, hi] = n <= a ? [1, a] : n <= b ? [a + 1, b] : [b + 1, size[lv]];
+      return lv + 0.9 * (hi > lo ? (n - lo) / (hi - lo) : 0);
+    };
+    return [...problems].sort((p, q) => at(p) - at(q) || num(p) - num(q));
+  };
   const blank = () => ({
     v: 1, from: 1, seen: {}, served: 0, sinceReview: 0, wrong: {}, log: [], days: {}, ideas: {}, xp: 0, goal: 60, cur: null, size: 0,
   });
@@ -15,8 +29,7 @@
 
   class Engine {
     constructor(problems, storage, now) {
-      const no = (p) => levelOf(p.id) * 1000 + +p.id.split("-")[1];
-      this.list = [...problems].sort((a, b) => no(a) - no(b));
+      this.list = inOrder(problems);
       this.byId = Object.fromEntries(problems.map((p) => [p.id, p]));
       this.storage = storage;
       this.now = now || (() => new Date());
